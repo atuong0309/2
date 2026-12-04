@@ -1,0 +1,1704 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Star Squad Evo 3D — 150 Ải, 30 Ô Chiến Đấu, Ghép 5 Sao & Reset Phá Đảo</title>
+<style>
+  :root {
+    --glass: rgba(255, 255, 255, 0.89);
+    --glass-hi: rgba(255, 255, 255, 0.98);
+    --line: rgba(15, 23, 42, 0.14);
+    --ink: #0f172a;
+    --muted: #475569;
+    --blue: #0284c7;
+    --indigo: #4f46e5;
+    --emerald: #059669;
+    --amber: #d97706;
+    --rose: #e11d48;
+    --violet: #7c3aed;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: linear-gradient(160deg, #bae6fd 0%, #f8fafc 48%, #dcfce7 100%);
+    color: var(--ink);
+    min-height: 100vh;
+    padding: 10px 14px 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .wrap {
+    width: 100%;
+    max-width: 1320px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .card {
+    background: var(--glass);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    box-shadow: 0 12px 28px rgba(15, 23, 42, 0.08);
+  }
+
+  header {
+    padding: 10px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .logo {
+    width: 40px; height: 40px; border-radius: 12px;
+    background: linear-gradient(135deg, #0ea5e9, #7c3aed, #f97316);
+    color: #fff; font-weight: 900; font-size: 1.2rem;
+    display: grid; place-items: center;
+    box-shadow: 0 6px 16px rgba(79, 70, 229, 0.25);
+  }
+  .brand h1 { font-size: 1.05rem; font-weight: 900; }
+  .brand p { font-size: 0.72rem; color: var(--muted); font-weight: 600; }
+
+  .mode-tabs {
+    display: flex; gap: 4px;
+    background: rgba(226, 232, 240, 0.88);
+    padding: 4px; border-radius: 12px;
+  }
+  .m-tab {
+    border: none; background: transparent; color: var(--muted);
+    padding: 6px 12px; border-radius: 9px; font-weight: 800; font-size: 0.78rem;
+    cursor: pointer; transition: 0.14s;
+  }
+  .m-tab.active { background: #fff; color: var(--ink); box-shadow: 0 2px 6px rgba(15,23,42,0.12); }
+
+  .hud { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .pill {
+    background: var(--glass-hi); border: 1px solid var(--line);
+    padding: 5px 10px; border-radius: 999px; font-weight: 800; font-size: 0.8rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .p-t span { color: var(--blue); }
+  .p-d span { color: var(--violet); }
+  .p-g span { color: var(--amber); }
+  .p-h span { color: var(--rose); }
+
+  button.b {
+    border: none; border-radius: 10px; padding: 7px 11px;
+    font-weight: 800; font-size: 0.78rem; cursor: pointer; color: #fff;
+    transition: 0.14s; display: inline-flex; align-items: center; gap: 5px;
+  }
+  button.b:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.05); }
+  button.b:disabled { opacity: 0.42; cursor: not-allowed; }
+  .b-light { background: #fff; color: var(--ink) !important; border: 1px solid var(--line) !important; }
+  .b-topup { background: linear-gradient(135deg, #f59e0b, #ea580c); }
+  .b-friend { background: linear-gradient(135deg, #0284c7, #4f46e5); }
+  .b-wardrobe { background: linear-gradient(135deg, #8b5cf6, #ec4899); }
+  .b-green { background: linear-gradient(135deg, #10b981, #059669); }
+  .b-fight { background: linear-gradient(135deg, #f97316, #e11d48); padding: 9px 16px; font-size: 0.86rem; }
+
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 330px;
+    gap: 10px;
+  }
+  @media (max-width: 980px) { .grid { grid-template-columns: 1fr; } }
+
+  .arena { padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+
+  .sub-bar {
+    display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: 8px;
+    background: rgba(248, 250, 252, 0.94);
+    border: 1px solid var(--line);
+    border-radius: 11px; padding: 7px 10px; font-size: 0.76rem;
+  }
+  .sel-mini {
+    border: 1px solid var(--line); background: #fff; color: var(--ink);
+    border-radius: 8px; padding: 5px 9px; font-size: 0.76rem; font-weight: 700;
+  }
+
+  #canvas-wrap {
+    width: 100%;
+    height: 395px;
+    border-radius: 14px;
+    overflow: hidden;
+    position: relative;
+    border: 1px solid rgba(15, 23, 42, 0.14);
+    background: #bae6fd;
+  }
+
+  .tag {
+    position: absolute;
+    font-size: 0.72rem; font-weight: 800;
+    padding: 4px 10px; border-radius: 8px;
+    background: rgba(255, 255, 255, 0.9);
+    backdrop-filter: blur(8px);
+    color: var(--ink);
+    border: 1px solid rgba(15, 23, 42, 0.12);
+    pointer-events: none;
+  }
+  .t-tl { top: 10px; left: 10px; }
+  .t-tr { top: 10px; right: 10px; color: #be123c; }
+  .t-bl { bottom: 10px; left: 10px; color: var(--muted); }
+  .t-br { bottom: 10px; right: 10px; color: #047857; }
+
+  .boss-hud {
+    position: absolute; top: 44px; left: 50%; transform: translateX(-50%);
+    width: min(440px, 86%);
+    background: rgba(255, 255, 255, 0.95);
+    border: 1.5px solid rgba(225, 29, 72, 0.55);
+    border-radius: 10px; padding: 6px 10px;
+    display: none; pointer-events: none;
+  }
+  .boss-top { font-size: 0.73rem; font-weight: 900; color: #be123c; display: flex; justify-content: space-between; margin-bottom: 3px; }
+  .boss-track { height: 8px; border-radius: 999px; background: #fee2e2; overflow: hidden; }
+  .boss-fill { height: 100%; width: 100%; background: linear-gradient(90deg, #e11d48, #9333ea); }
+
+  /* 30 Combat Slots Grid */
+  .slots-panel {
+    background: rgba(248, 250, 252, 0.95);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 9px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .slots-head {
+    display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: 6px; font-size: 0.75rem;
+  }
+  .slots-grid {
+    display: grid;
+    grid-template-columns: repeat(10, 1fr);
+    gap: 5px;
+  }
+  @media (max-width: 780px) { .slots-grid { grid-template-columns: repeat(5, 1fr); } }
+
+  .slot-cell {
+    min-height: 52px;
+    border-radius: 9px;
+    padding: 4px;
+    font-size: 0.67rem;
+    font-weight: 800;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    line-height: 1.15;
+    transition: 0.14s;
+  }
+  .slot-unlocked {
+    background: #ffffff;
+    border: 1.5px solid #38bdf8;
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .slot-unlocked:hover { background: #f0f9ff; }
+  .slot-locked {
+    background: #e2e8f0;
+    border: 1.5px dashed #94a3b8;
+    color: #475569;
+    cursor: pointer;
+  }
+  .slot-locked:hover:not(.off-cell) { border-color: var(--amber); background: #fffbeb; color: #92400e; }
+  .slot-locked.off-cell { opacity: 0.55; cursor: not-allowed; }
+  .slot-sealed {
+    background: #f1f5f9;
+    border: 1px solid #cbd5e1;
+    color: #94a3b8;
+    cursor: not-allowed;
+  }
+
+  .bar-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+
+  .side { padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+  .lbl { font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.7px; color: var(--muted); margin-bottom: 5px; }
+
+  .chat-box {
+    background: rgba(248, 250, 252, 0.95);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 9px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .friend-tabs { display: flex; gap: 5px; flex-wrap: wrap; }
+  .f-tab {
+    border: 1px solid var(--line); background: #fff; color: var(--ink);
+    padding: 4px 8px; border-radius: 8px; font-size: 0.72rem; font-weight: 800; cursor: pointer;
+  }
+  .f-tab.active {
+    background: linear-gradient(135deg, #0284c7, #4f46e5);
+    color: #fff; border-color: transparent;
+  }
+  .msg-stream {
+    height: 118px; overflow-y: auto; background: #fff; border: 1px solid var(--line);
+    border-radius: 9px; padding: 7px; display: flex; flex-direction: column; gap: 5px; font-size: 0.75rem;
+  }
+  .msg-bubble { padding: 5px 8px; border-radius: 9px; max-width: 88%; line-height: 1.35; word-break: break-word; }
+  .msg-me { align-self: flex-end; background: #e0f2fe; color: #0c4a6e; font-weight: 600; }
+  .msg-them { align-self: flex-start; background: #f1f5f9; color: #0f172a; font-weight: 600; }
+  .chat-send-row { display: flex; gap: 6px; }
+  .inp {
+    flex: 1; border: 1px solid var(--line); background: #fff; color: var(--ink);
+    border-radius: 8px; padding: 6px 9px; font-size: 0.78rem; font-weight: 600;
+  }
+
+  .log {
+    background: rgba(248, 250, 252, 0.94); border: 1px solid var(--line);
+    border-radius: 10px; padding: 8px 10px; height: 112px; overflow-y: auto;
+    font-size: 0.73rem; line-height: 1.45; color: var(--muted);
+  }
+  .l-ok { color: var(--emerald); font-weight: 800; }
+  .l-bad { color: var(--rose); font-weight: 800; }
+  .l-gold { color: var(--amber); font-weight: 800; }
+  .l-pur { color: var(--violet); font-weight: 800; }
+
+  .vault-sec { padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+  .owned-strip { display: flex; gap: 7px; flex-wrap: wrap; align-items: center; }
+  .own-card {
+    background: #fff; border: 1.5px solid var(--line); border-radius: 11px;
+    padding: 6px 10px; font-size: 0.74rem; font-weight: 800; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 5px; transition: 0.14s;
+  }
+  .own-card:hover { border-color: var(--indigo); transform: translateY(-1px); }
+  .own-card.in-team { border-color: var(--emerald); background: #ecfdf5; }
+
+  .gacha-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 9px; }
+  @media (max-width: 920px) { .gacha-grid { grid-template-columns: repeat(2, 1fr); } }
+  .g-card {
+    background: var(--glass-hi); border: 1px solid var(--line); border-radius: 12px;
+    padding: 9px; display: flex; flex-direction: column; justify-content: space-between; gap: 5px;
+  }
+  .g-top { display: flex; justify-content: space-between; align-items: center; font-size: 0.68rem; font-weight: 800; }
+  .g-role { background: #e0f2fe; color: #0369a1; padding: 2px 7px; border-radius: 999px; }
+  .g-mid { text-align: center; }
+  .g-ico { font-size: 1.35rem; }
+  .g-nm { font-size: 0.8rem; font-weight: 800; }
+  .g-st { font-size: 0.7rem; color: var(--muted); font-weight: 700; }
+
+  .modal-bg {
+    position: fixed; inset: 0; background: rgba(15, 23, 42, 0.52);
+    backdrop-filter: blur(7px); display: none; align-items: center; justify-content: center; z-index: 95;
+    padding: 14px;
+  }
+  .modal-box { padding: 20px; max-width: 620px; width: 100%; max-height: 88vh; overflow-y: auto; }
+  .login-box { max-width: 430px; text-align: center; }
+  .auth-btn { width: 100%; justify-content: center; padding: 10px 14px; font-size: 0.86rem; margin-bottom: 8px; }
+  .b-google { background: #fff; color: #0f172a !important; border: 1.5px solid #cbd5e1 !important; }
+  .b-fb { background: linear-gradient(135deg, #1877f2, #1d4ed8); }
+  .b-guest { background: linear-gradient(135deg, #475569, #334155); }
+
+  .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .modal-head h2 { font-size: 1.18rem; font-weight: 900; }
+  .pack-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  @media (max-width: 540px) { .pack-grid { grid-template-columns: 1fr; } }
+  .pack-card {
+    background: #fff; border: 1.5px solid var(--line); border-radius: 12px;
+    padding: 12px; display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
+  }
+  .pack-card p { font-size: 0.76rem; color: var(--muted); line-height: 1.35; }
+  .price-tag { font-size: 0.86rem; font-weight: 900; color: #c2410c; }
+
+  .skin-list { display: flex; flex-direction: column; gap: 8px; }
+  .skin-row {
+    background: #fff; border: 1px solid var(--line); border-radius: 12px;
+    padding: 10px 12px; display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: 8px;
+  }
+  .skin-opts { display: flex; gap: 6px; flex-wrap: wrap; }
+  .skin-chip {
+    border: 1px solid var(--line); background: #f8fafc; color: var(--ink);
+    padding: 5px 9px; border-radius: 8px; font-size: 0.74rem; font-weight: 800; cursor: pointer;
+  }
+  .skin-chip.active {
+    background: linear-gradient(135deg, #7c3aed, #ec4899);
+    color: #fff; border-color: transparent;
+  }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.169.0/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.169.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<div class="wrap">
+  <header class="card">
+    <div class="brand">
+      <div class="logo">⚔️</div>
+      <div>
+        <h1>STAR SQUAD EVO 3D</h1>
+        <p id="acct-label">Tài khoản: Chưa đăng nhập • 150 Ải • Tối Đa 30 Ô • Ghép Tới 5⭐</p>
+      </div>
+    </div>
+
+    <div class="mode-tabs">
+      <button class="m-tab active" id="tab-campaign" onclick="setGameMode('campaign')">🗺️ 150 Ải</button>
+      <button class="m-tab" id="tab-boss" onclick="setGameMode('boss')">👑 Đấu Boss</button>
+      <button class="m-tab" id="tab-pvp" onclick="setGameMode('pvp')">⚔️ PvP</button>
+    </div>
+
+    <div class="hud">
+      <div class="pill p-g">💰: <span id="h-gold">25</span></div>
+      <div class="pill p-t">🎟️ Vé: <span id="h-ticket">6</span></div>
+      <div class="pill p-d">💎: <span id="h-gem">90</span></div>
+      <div class="pill p-h">🏆 Điểm: <span id="h-pts">0</span></div>
+      <button class="b b-wardrobe" onclick="openWardrobe()">👗 Trang Phục</button>
+      <button class="b b-topup" onclick="openTopup()">💎 Nạp Tiền</button>
+      <button class="b b-friend" onclick="openFriends()">👥 Bạn Bè</button>
+      <button class="b b-light" onclick="openLoginModal()">🔑 Tài Khoản</button>
+      <button class="b b-light" id="btn-sfx" onclick="toggleSfx()">🔊</button>
+    </div>
+  </header>
+
+  <div class="grid">
+    <section class="card arena">
+      <div class="sub-bar" id="mode-sub-bar">
+        <div id="campaign-bar" style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+          <strong>🗺️ Vượt Ải Leo Độ Khó:</strong>
+          <span>Ải <strong id="lbl-stage">1/150</strong> (<span id="lbl-diff">Khởi Đầu</span>) • Vòng phá đảo: <strong id="lbl-cycle">1</strong></span>
+          <button class="b b-light" onclick="resetStageToOne()">↻ Về Ải 1</button>
+        </div>
+
+        <div id="boss-bar" style="display:none; gap:8px; align-items:center; flex-wrap:wrap;">
+          <strong>👑 Đấu Boss:</strong>
+          <select class="sel-mini" id="boss-tier" onchange="syncPreview()">
+            <option value="1">Boss 1 — Vệ Binh Ánh Sáng</option>
+            <option value="2">Boss 2 — Chúa Tể Lôi Điện</option>
+            <option value="3">Boss 3 — Rồng Thiên Hà Tối Thượng</option>
+          </select>
+        </div>
+
+        <div id="pvp-bar" style="display:none; gap:8px; align-items:center; flex-wrap:wrap;">
+          <strong>⚔️ Phòng PvP:</strong>
+          <input class="sel-mini" id="pvp-room" value="PVP-EVO-150" maxlength="14" style="width:115px" />
+          <button class="b b-light" onclick="syncRoomPvp()">📡 Đồng Bộ</button>
+          <button class="b b-green" onclick="pickPvpOpponent()">🎲 Đổi Đối Thủ</button>
+        </div>
+      </div>
+
+      <div id="canvas-wrap">
+        <div class="tag t-tl" id="t-mode">🗺️ Vượt Ải • Ải 1/150</div>
+        <div class="tag t-tr" id="t-enemy">▼ Kẻ Địch</div>
+        <div class="tag t-bl">WASD / Mũi tên: Di chuyển • Space: Lướt • Q: Cầu Màu</div>
+        <div class="tag t-br" id="t-ally">▲ Ô Đã Mở: 5/30</div>
+
+        <div class="boss-hud" id="boss-hud">
+          <div class="boss-top">
+            <span id="boss-name-lbl">👑 BOSS</span>
+            <span id="boss-hp-lbl">1000/1000</span>
+          </div>
+          <div class="boss-track"><div class="boss-fill" id="boss-fill"></div></div>
+        </div>
+      </div>
+
+      <div class="slots-panel">
+        <div class="slots-head">
+          <strong id="slots-summary">🧩 Ô Chiến Đấu: 5/30 (Tối đa 30 ô • Phá đảo 150 ải sẽ làm mới ô)</strong>
+          <button class="b b-topup" id="btn-unlock-next-slot" onclick="unlockNextSlot()">🔓 Mở Ô Tiếp Theo</button>
+        </div>
+        <div class="slots-grid" id="slots-grid"></div>
+      </div>
+
+      <div class="bar-row">
+        <div style="display:flex; gap:7px; flex-wrap:wrap;">
+          <button class="b b-friend" id="btn-q" onclick="castColorBurst()" disabled>🌈 Q: Cầu Màu</button>
+          <button class="b b-green" id="btn-upgrade-team" onclick="upgradeSelectedTeam()">⬆️ Nâng Cấp Đội (15💰)</button>
+          <button class="b b-light" onclick="saveAccountNow()">💾 Lưu</button>
+          <button class="b b-light" onclick="resetCam()">🎯 Góc Nhìn</button>
+        </div>
+        <button class="b b-fight" id="btn-fight" onclick="startBattle()">⚔️ Vào Trận</button>
+      </div>
+    </section>
+
+    <aside class="card side">
+      <div>
+        <div class="lbl">💬 Chat Với Bạn Đã Kết Bạn</div>
+        <div class="chat-box">
+          <div class="friend-tabs" id="friend-tabs"></div>
+          <div class="msg-stream" id="msg-stream"></div>
+          <div class="chat-send-row">
+            <input class="inp" id="chat-input" placeholder="Nhắn tin cho bạn..." maxlength="140" onkeydown="if(event.key==='Enter')sendChat()" />
+            <button class="b b-friend" onclick="sendChat()">Gửi</button>
+            <button class="b b-green" onclick="inviteActiveFriendPvp()">Rủ PvP</button>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="lbl">Nhật Ký Chiến Đấu &amp; Ghép Sao</div>
+        <div class="log" id="log">Mặc định có 5 ô (tối đa 30 ô). Vượt ải kiếm 💰 để mở ô &amp; nâng cấp, ghép 3 tướng cùng sao lên tối đa 5⭐!</div>
+      </div>
+    </aside>
+  </div>
+
+  <section class="card vault-sec">
+    <div class="bar-row">
+      <span class="lbl" style="margin:0">🎒 Kho Tướng Sở Hữu (3 tướng cùng sao tự ghép lên tới 5⭐ • Click để chọn vào ô đấu)</span>
+      <div style="display:flex; gap:7px; flex-wrap:wrap;">
+        <button class="b b-friend" id="btn-spin-ticket" onclick="spinGacha('ticket')">🎟️ Quay 1 Lần (1 Vé)</button>
+        <button class="b b-wardrobe" id="btn-spin-gem" onclick="spinGacha('gem')">💎 Quay Cao Cấp (25 💎)</button>
+      </div>
+    </div>
+    <div class="owned-strip" id="owned-strip"></div>
+
+    <div class="lbl" style="margin-top:4px">✨ Gợi Ý Tướng &amp; Skin Trong Vòng Quay</div>
+    <div class="gacha-grid" id="gacha-grid"></div>
+  </section>
+</div>
+
+<!-- Modal Đăng Nhập -->
+<div class="modal-bg" id="modal-login">
+  <div class="card modal-box login-box">
+    <div class="modal-head">
+      <h2>🔑 Đăng Nhập Tài Khoản</h2>
+      <button class="b b-light" onclick="closeModal('modal-login')">✕</button>
+    </div>
+    <p style="font-size:0.82rem; color:var(--muted); margin-bottom:14px; line-height:1.45;">
+      Đăng nhập <strong>Google</strong> hoặc <strong>Facebook</strong> để lưu cố định tiến độ 150 ải, số ô mở, điểm, vé, kim cương, tướng &amp; skin, hoặc chọn <strong>Chơi Khách</strong>.
+    </p>
+    <input class="inp" id="auth-nickname" placeholder="Nhập biệt danh của bạn..." maxlength="18" style="width:100%; margin-bottom:10px;" />
+    <button class="b auth-btn b-google" onclick="loginWithProvider('Google')">🔵 Tiếp tục với Google (Cố định)</button>
+    <button class="b auth-btn b-fb" onclick="loginWithProvider('Facebook')">📘 Tiếp tục với Facebook (Cố định)</button>
+    <button class="b auth-btn b-guest" onclick="loginWithProvider('Khách')">👤 Chơi Khách</button>
+  </div>
+</div>
+
+<!-- Modal Nạp Tiền -->
+<div class="modal-bg" id="modal-topup">
+  <div class="card modal-box">
+    <div class="modal-head">
+      <h2>💎 Nạp Tiền &amp; Gói Ưu Đãi</h2>
+      <button class="b b-light" onclick="closeModal('modal-topup')">✕</button>
+    </div>
+    <div class="pack-grid">
+      <div class="pack-card">
+        <div><strong>Gói Vé Quay &amp; Kim Cương</strong><p>Nhận +120 💎, +10 🎟️ Vé và +40 💰.</p></div>
+        <div style="display:flex; justify-content:space-between; align-items:center;"><span class="price-tag">19.000đ</span><button class="b b-topup" onclick="buyTopup('pack1')">Nạp Ngay</button></div>
+      </div>
+      <div class="pack-card">
+        <div><strong>Combo Trang Phục Rực Rỡ</strong><p>Mở khóa tất cả trang phục đẹp + 80 💎.</p></div>
+        <div style="display:flex; justify-content:space-between; align-items:center;"><span class="price-tag">49.000đ</span><button class="b b-wardrobe" onclick="buyTopup('pack2')">Nạp Ngay</button></div>
+      </div>
+      <div class="pack-card">
+        <div><strong>Hộp Đại Gia 350 💎</strong><p>Nhận +350 💎, +20 🎟️ Vé và +90 💰.</p></div>
+        <div style="display:flex; justify-content:space-between; align-items:center;"><span class="price-tag">99.000đ</span><button class="b b-topup" onclick="buyTopup('pack3')">Nạp Ngay</button></div>
+      </div>
+      <div class="pack-card">
+        <div><strong>Đổi 20 💎 ra +5 🎟️ Vé Quay</strong><p>Quy đổi Kim Cương thành Vé Quay.</p></div>
+        <div style="display:flex; justify-content:space-between; align-items:center;"><span class="price-tag">20 💎</span><button class="b b-green" onclick="buyTopup('exchange_ticket')">Đổi Vé</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Trang Phục -->
+<div class="modal-bg" id="modal-wardrobe">
+  <div class="card modal-box">
+    <div class="modal-head">
+      <h2>👗 Trang Phục 3D Chi Tiết &amp; Hiệu Ứng Màu</h2>
+      <button class="b b-light" onclick="closeModal('modal-wardrobe')">✕</button>
+    </div>
+    <div class="skin-list" id="skin-list"></div>
+  </div>
+</div>
+
+<!-- Modal Kết Bạn -->
+<div class="modal-bg" id="modal-friends">
+  <div class="card modal-box">
+    <div class="modal-head">
+      <h2>👥 Kết Bạn &amp; Danh Sách Bạn Bè</h2>
+      <button class="b b-light" onclick="closeModal('modal-friends')">✕</button>
+    </div>
+    <div style="display:flex; gap:8px; margin-bottom:12px;">
+      <input class="inp" id="friend-name-inp" placeholder="Nhập tên bạn muốn kết bạn..." maxlength="20" />
+      <button class="b b-friend" onclick="addFriend()">+ Kết Bạn</button>
+    </div>
+    <div class="skin-list" id="friend-modal-list"></div>
+  </div>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+const MAX_STAGES = 150;
+const INITIAL_SLOTS = 5;
+const MAX_SLOTS = 30;
+const MAX_STAR = 5;
+
+const SKINS = {
+  classic: { id: 'classic', label: 'Mặc Định', costGem: 0, accent: 0x0ea5e9, trail: 0x38bdf8, wing: false },
+  crimson: { id: 'crimson', label: 'Hỏa Long Đỏ', costGem: 35, accent: 0xef4444, trail: 0xf97316, wing: true },
+  celestial: { id: 'celestial', label: 'Thiên Sứ Trắng', costGem: 50, accent: 0x38bdf8, trail: 0x67e8f9, wing: true },
+  royal: { id: 'royal', label: 'Hoàng Gia Vàng', costGem: 65, accent: 0xf59e0b, trail: 0xfacc15, wing: true },
+  galaxy: { id: 'galaxy', label: 'Thiên Hà Tím', costGem: 80, accent: 0xa855f7, trail: 0xe879f9, wing: true }
+};
+
+const HERO_POOL = [
+  { id: 'knight', name: 'Kỵ Sĩ Ánh Sáng', ico: '🛡️', role: 'Đấu Sĩ', hp: 185, atk: 32, shirt: 0x0284c7, pants: 0x1e3a8a, hair: 0xfacc15, desc: 'Giáp vai, khiên chắn, tay & chân rõ khớp.' },
+  { id: 'ranger', name: 'Xạ Thủ Phong Vân', ico: '🏹', role: 'Xạ Thủ', hp: 125, atk: 44, shirt: 0x10b981, pants: 0x065f46, hair: 0x34d399, desc: 'Cung năng lượng, bắn tia sáng tốc độ cao.' },
+  { id: 'mage', name: 'Pháp Sư Tinh Tú', ico: '🔮', role: 'Pháp Sư', hp: 130, atk: 48, shirt: 0x7c3aed, pants: 0x2e1065, hair: 0xe879f9, desc: 'Quả cầu ma pháp lơ lửng, cầu màu bùng nổ.' },
+  { id: 'assassin', name: 'Sát Thủ Ảnh Nguyệt', ico: '🗡️', role: 'Sát Thủ', hp: 135, atk: 52, shirt: 0xe11d48, pants: 0x4c0519, hair: 0xfb7185, desc: 'Lưỡi kiếm sắc bén, áp sát dứt điểm nhanh.' },
+  { id: 'paladin', name: 'Thánh Chiến Thần', ico: '⚜️', role: 'Đấu Sĩ', hp: 230, atk: 38, shirt: 0xeab308, pants: 0x713f12, hair: 0xfef08a, desc: 'Trọng giáp vàng rực, cánh năng lượng.' }
+];
+
+const PVP_BOTS = ['MinhKiet_PVP', 'LinhChi_Star', 'BaoTran_99', 'KhoaVu_Evo'];
+
+let audioCtx = null;
+let sfxOn = true;
+function tone(freq, dur, type = 'triangle', vol = 0.07, delay = 0) {
+  if (!sfxOn) return;
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  if (!Ctx) return;
+  if (!audioCtx) audioCtx = new Ctx();
+  if (audioCtx.state === 'suspended') audioCtx.resume?.();
+  const t = audioCtx.currentTime + delay;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, t);
+  gain.gain.setValueAtTime(vol, t);
+  gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  osc.start(t);
+  osc.stop(t + dur);
+}
+const sfx = {
+  spin: () => { tone(480, 0.07, 'triangle', 0.08); tone(760, 0.09, 'triangle', 0.08, 0.06); tone(1020, 0.12, 'sine', 0.08, 0.12); },
+  buy: () => { tone(560, 0.07, 'triangle', 0.08); tone(840, 0.09, 'triangle', 0.08, 0.05); },
+  dash: () => tone(330, 0.11, 'sawtooth', 0.05),
+  hit: () => tone(190, 0.08, 'square', 0.045),
+  win: () => { tone(587, 0.12, 'triangle', 0.09, 0); tone(880, 0.22, 'triangle', 0.09, 0.1); }
+};
+window.toggleSfx = () => {
+  sfxOn = !sfxOn;
+  document.getElementById('btn-sfx').textContent = sfxOn ? '🔊' : '🔇';
+};
+
+// 3D Bright Arena
+const wrapEl = document.getElementById('canvas-wrap');
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xbae6fd);
+scene.fog = new THREE.FogExp2(0xe0f2fe, 0.015);
+
+const camera = new THREE.PerspectiveCamera(44, wrapEl.clientWidth / wrapEl.clientHeight, 0.1, 140);
+const CAM_POS = new THREE.Vector3(0, 9.6, 12.2);
+camera.position.copy(CAM_POS);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(wrapEl.clientWidth, wrapEl.clientHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.14;
+wrapEl.appendChild(renderer.domElement);
+
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.8;
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.maxPolarAngle = Math.PI / 2 - 0.07;
+controls.minDistance = 5;
+controls.maxDistance = 22;
+controls.target.set(0, 0.65, 0);
+
+window.resetCam = () => {
+  camera.position.copy(CAM_POS);
+  controls.target.set(0, 0.65, 0);
+  controls.update();
+};
+
+scene.add(new THREE.HemisphereLight(0xffffff, 0x86efac, 1.15));
+const sunLight = new THREE.DirectionalLight(0xfffbeb, 1.55);
+sunLight.position.set(8, 16, 9);
+sunLight.castShadow = true;
+sunLight.shadow.mapSize.set(1024, 1024);
+scene.add(sunLight);
+
+const arenaGroup = new THREE.Group();
+scene.add(arenaGroup);
+
+const grass = new THREE.Mesh(
+  new THREE.CylinderGeometry(19, 21, 1.0, 36),
+  new THREE.MeshStandardMaterial({ color: 0x4ade80, roughness: 0.72, metalness: 0.05 })
+);
+grass.position.y = -0.9; grass.receiveShadow = true;
+arenaGroup.add(grass);
+
+const stage = new THREE.Mesh(
+  new THREE.BoxGeometry(13.8, 0.42, 8.8),
+  new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.28, metalness: 0.16 })
+);
+stage.position.y = -0.22; stage.receiveShadow = true;
+arenaGroup.add(stage);
+
+const ring = new THREE.Mesh(
+  new THREE.RingGeometry(1.15, 1.32, 32),
+  new THREE.MeshBasicMaterial({ color: 0x0284c7, side: THREE.DoubleSide })
+);
+ring.rotation.x = -Math.PI / 2; ring.position.y = 0.01;
+arenaGroup.add(ring);
+
+[[-6.5, -4.0], [6.5, -4.0], [-6.5, 4.0], [6.5, 4.0]].forEach(([px, pz], idx) => {
+  const pil = new THREE.Group();
+  const col = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.28, 0.34, 1.6, 12),
+    new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.35, metalness: 0.3 })
+  );
+  col.position.y = 0.8; col.castShadow = true;
+  const gem = new THREE.Mesh(
+    new THREE.OctahedronGeometry(0.24, 0),
+    new THREE.MeshBasicMaterial({ color: idx < 2 ? 0xf43f5e : 0x0ea5e9 })
+  );
+  gem.position.y = 1.85;
+  pil.add(col, gem);
+  pil.position.set(px, 0, pz);
+  arenaGroup.add(pil);
+});
+
+// Slot Unlock Cost Escalation (Balanced so unlocking up to 30 slots takes real stage farming)
+function getSlotUnlockCost(nextSlotNumber) {
+  // nextSlotNumber is 6..30
+  const step = nextSlotNumber - INITIAL_SLOTS; // 1..25
+  return Math.round(28 + Math.pow(step, 1.45) * 14);
+}
+
+function getStageDifficultyLabel(st) {
+  if (st <= 15) return 'Khởi Đầu';
+  if (st <= 40) return 'Tăng Tốc';
+  if (st <= 75) return 'Khó';
+  if (st <= 115) return 'Rất Khó';
+  return 'Thử Thách Tối Cao';
+}
+
+function getStageScale(st, cycle) {
+  const cycleBonus = 1 + (cycle - 1) * 0.45;
+  return (0.78 + Math.pow(st - 1, 1.18) * 0.14) * cycleBonus;
+}
+
+// Persistent Account
+const STORAGE_PREFIX = 'star_squad_evo_150_v1_';
+const clientId = 'c_' + Math.random().toString(36).slice(2, 7);
+const bus = ('BroadcastChannel' in window) ? new BroadcastChannel('star_squad_evo_150_bus') : null;
+
+function defaultAccount(provider, nickname) {
+  const cleanName = nickname || (provider === 'Khách' ? 'Khách_' + clientId.slice(-4) : `${provider}_Player`);
+  return {
+    provider,
+    nickname: cleanName,
+    stage: 1,       // 1..150
+    clearCycle: 1,  // increments when clearing stage 150 and resetting slots
+    unlockedSlots: INITIAL_SLOTS, // starts at 5, max 30
+    gold: 25,
+    ticket: 6,
+    gem: 90,
+    pts: 0,
+    ownedHeroes: [
+      { uid: 'h_1', id: 'knight', name: 'Kỵ Sĩ Ánh Sáng', ico: '🛡️', role: 'Đấu Sĩ', hp: 185, atk: 32, shirt: 0x0284c7, pants: 0x1e3a8a, hair: 0xfacc15, star: 1 },
+      { uid: 'h_2', id: 'ranger', name: 'Xạ Thủ Phong Vân', ico: '🏹', role: 'Xạ Thủ', hp: 125, atk: 44, shirt: 0x10b981, pants: 0x065f46, hair: 0x34d399, star: 1 },
+      { uid: 'h_3', id: 'mage', name: 'Pháp Sư Tinh Tú', ico: '🔮', role: 'Pháp Sư', hp: 130, atk: 48, shirt: 0x7c3aed, pants: 0x2e1065, hair: 0xe879f9, star: 1 }
+    ],
+    lineupUids: ['h_1', 'h_2', 'h_3'],
+    equippedSkin: { knight: 'classic', ranger: 'classic', mage: 'classic', assassin: 'classic', paladin: 'classic' },
+    unlockedSkins: ['classic'],
+    friends: [
+      { name: 'MinhKiet', status: 'Đang leo ải' },
+      { name: 'LinhChi', status: 'Sẵn sàng PvP' }
+    ],
+    activeFriend: 'MinhKiet',
+    chats: {
+      MinhKiet: [{ fromMe: false, text: '150 ải mở ô tới 30 ô luôn, ráng tích vàng mở ô nha!' }],
+      LinhChi: [{ fromMe: false, text: 'Ghép tướng lên 5 sao nhìn siêu ngầu!' }]
+    }
+  };
+}
+
+let acct = defaultAccount('Khách', 'Khách_' + clientId.slice(-4));
+let mode = 'campaign'; // campaign | boss | pvp
+let gachaOffers = [];
+let rivalName = PVP_BOTS[0];
+let remoteRivalTeam = null;
+let inCombat = false;
+let cdQ = 0;
+let cdDash = 0;
+let shakeTimer = 0;
+
+function persistAccount() {
+  try {
+    const payload = { ...acct, unlockedSkins: Array.from(acct.unlockedSkins) };
+    localStorage.setItem(STORAGE_PREFIX + acct.provider + '_' + acct.nickname, JSON.stringify(payload));
+    localStorage.setItem(STORAGE_PREFIX + 'last_session', JSON.stringify({ provider: acct.provider, nickname: acct.nickname }));
+  } catch (_) {}
+}
+
+function loadSessionOrPrompt() {
+  try {
+    const rawLast = localStorage.getItem(STORAGE_PREFIX + 'last_session');
+    if (rawLast) {
+      const last = JSON.parse(rawLast);
+      const saved = localStorage.getItem(STORAGE_PREFIX + last.provider + '_' + last.nickname);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        acct = { ...defaultAccount(last.provider, last.nickname), ...parsed, unlockedSkins: new Set(parsed.unlockedSkins || ['classic']) };
+        logMsg(`🔑 Khôi phục tài khoản <strong>${acct.nickname}</strong> (${acct.provider}) — Ải ${acct.stage}/${MAX_STAGES}, ${acct.unlockedSlots}/${MAX_SLOTS} ô.`, 'l-ok');
+        return;
+      }
+    }
+  } catch (_) {}
+  openLoginModal();
+}
+
+window.openLoginModal = () => {
+  document.getElementById('auth-nickname').value = acct.nickname || '';
+  document.getElementById('modal-login').style.display = 'flex';
+};
+
+window.loginWithProvider = (provider) => {
+  const nick = document.getElementById('auth-nickname').value.trim();
+  const finalNick = nick || (provider === 'Khách' ? 'Khách_' + clientId.slice(-4) : `${provider}_User`);
+  try {
+    const existing = localStorage.getItem(STORAGE_PREFIX + provider + '_' + finalNick);
+    if (existing) {
+      const parsed = JSON.parse(existing);
+      acct = { ...defaultAccount(provider, finalNick), ...parsed, unlockedSkins: new Set(parsed.unlockedSkins || ['classic']) };
+      logMsg(`✅ Đăng nhập lại <strong>${acct.nickname}</strong> (${provider})!`, 'l-ok');
+    } else {
+      acct = defaultAccount(provider, finalNick);
+      logMsg(`🎉 Tạo tài khoản <strong>${acct.nickname}</strong> (${provider})!`, 'l-gold');
+    }
+  } catch (_) {
+    acct = defaultAccount(provider, finalNick);
+  }
+  persistAccount();
+  closeModal('modal-login');
+  refreshGachaOffers();
+  renderAll();
+};
+
+window.saveAccountNow = () => {
+  persistAccount();
+  sfx.buy();
+  logMsg(`💾 Đã lưu tài khoản <strong>${acct.nickname}</strong>!`, 'l-ok');
+};
+
+window.setGameMode = (m) => {
+  if (inCombat) return;
+  mode = m;
+  ['campaign', 'boss', 'pvp'].forEach(k => {
+    document.getElementById('tab-' + k).classList.toggle('active', k === m);
+    document.getElementById(k + '-bar').style.display = (k === m) ? 'flex' : 'none';
+  });
+  document.getElementById('boss-hud').style.display = 'none';
+  renderAll();
+};
+
+window.resetStageToOne = () => {
+  if (inCombat) return;
+  acct.stage = 1;
+  persistAccount();
+  logMsg('↩️ Đã quay lại <strong>Ải 1/150</strong>.', 'l-ok');
+  renderAll();
+};
+
+// Merge up to 5 Stars
+function mergeOwnedHeroesUpTo5Star() {
+  let mergedAny = true;
+  while (mergedAny) {
+    mergedAny = false;
+    for (let s = 1; s < MAX_STAR; s++) {
+      const groups = {};
+      acct.ownedHeroes.forEach(h => {
+        if (h.star === s) {
+          groups[h.id] = groups[h.id] || [];
+          groups[h.id].push(h);
+        }
+      });
+      for (const id in groups) {
+        if (groups[id].length >= 3) {
+          const picked = groups[id].slice(0, 3);
+          const delSet = new Set(picked.map(x => x.uid));
+          const wasInLineup = picked.some(x => acct.lineupUids.includes(x.uid));
+          acct.ownedHeroes = acct.ownedHeroes.filter(x => !delSet.has(x.uid));
+          acct.lineupUids = acct.lineupUids.filter(uid => !delSet.has(uid));
+
+          const base = picked[0];
+          const nextStar = s + 1;
+          const upgradedHero = {
+            ...base,
+            uid: 'h_star_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+            star: nextStar,
+            hp: Math.round(base.hp * 1.65),
+            atk: Math.round(base.atk * 1.6)
+          };
+          acct.ownedHeroes.push(upgradedHero);
+          if (wasInLineup && acct.lineupUids.length < acct.unlockedSlots) {
+            acct.lineupUids.push(upgradedHero.uid);
+          }
+          sfx.spin();
+          logMsg(`⭐ Đột phá <strong>${base.name}</strong> lên <strong>${nextStar} SAO</strong> (tối đa ${MAX_STAR}⭐)!`, 'l-gold');
+          mergedAny = true;
+          break;
+        }
+      }
+      if (mergedAny) break;
+    }
+  }
+}
+
+// Slot Unlocking (Starts at 5, up to 30)
+window.unlockNextSlot = () => {
+  if (inCombat) return;
+  if (acct.unlockedSlots >= MAX_SLOTS) {
+    logMsg(`✅ Đã mở tối đa <strong>${MAX_SLOTS}/${MAX_SLOTS}</strong> ô chiến đấu!`, 'l-ok');
+    return;
+  }
+  const nextNum = acct.unlockedSlots + 1;
+  const cost = getSlotUnlockCost(nextNum);
+  if (acct.gold < cost) {
+    logMsg(`💰 Cần <strong>${cost} 💰</strong> để mở ô thứ ${nextNum}/${MAX_SLOTS} (hiện có ${acct.gold} 💰). Hãy vượt ải kiếm thêm tiền!`, 'l-bad');
+    return;
+  }
+  acct.gold -= cost;
+  acct.unlockedSlots = nextNum;
+  sfx.buy();
+  persistAccount();
+  logMsg(`🔓 Mở thành công <strong>Ô Chiến Đấu ${nextNum}/${MAX_SLOTS}</strong> (tốn ${cost} 💰)!`, 'l-ok');
+  renderAll();
+};
+
+window.upgradeSelectedTeam = () => {
+  if (inCombat) return;
+  const cost = 15;
+  if (acct.gold < cost) { logMsg(`💰 Cần ${cost} 💰 để nâng cấp đội hình!`, 'l-bad'); return; }
+  const active = getSelectedHeroes();
+  if (active.length === 0) { logMsg('⚠️ Chưa có tướng nào trong ô chiến đấu!', 'l-bad'); return; }
+  acct.gold -= cost;
+  active.forEach(h => {
+    h.hp = Math.round(h.hp * 1.14);
+    h.atk = Math.round(h.atk * 1.14);
+  });
+  sfx.buy();
+  persistAccount();
+  logMsg(`⬆️ Đã nâng cấp <strong>+14% HP &amp; Công</strong> cho ${active.length} tướng đang ra trận (-${cost} 💰)!`, 'l-ok');
+  renderAll();
+};
+
+// Detailed Articulated 3D Hero
+function makeHpBar(hp, maxHp, isEnemy) {
+  const c = document.createElement('canvas');
+  c.width = 176; c.height = 28;
+  const ctx = c.getContext('2d');
+  const r = Math.max(0, Math.min(1, hp / Math.max(1, maxHp)));
+  ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+  ctx.fillRect(3, 3, 170, 22);
+  ctx.fillStyle = isEnemy ? '#f43f5e' : '#10b981';
+  ctx.fillRect(5, 5, Math.round(166 * r), 18);
+  const tex = new THREE.CanvasTexture(c);
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true }));
+  sp.scale.set(1.5, 0.25, 1);
+  return sp;
+}
+
+function buildArticulatedHero(u, isEnemy) {
+  const g = new THREE.Group();
+  const starScale = 1 + ((u.star || 1) - 1) * 0.08;
+  const sc = Math.min(1.45, starScale) * (u.bossScale || 1);
+  const skKey = isEnemy ? 'classic' : (acct.equippedSkin[u.id] || 'classic');
+  const sk = SKINS[skKey] || SKINS.classic;
+  const armorCol = isEnemy ? (u.bossColor || 0xf43f5e) : (sk.accent || u.shirt);
+
+  const skinMat = new THREE.MeshStandardMaterial({ color: 0xfde68a, roughness: 0.45 });
+  const armorMat = new THREE.MeshStandardMaterial({ color: armorCol, roughness: 0.28, metalness: 0.35 });
+  const pantsMat = new THREE.MeshStandardMaterial({ color: u.pants, roughness: 0.5 });
+  const bootMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.4, metalness: 0.25 });
+  const hairMat = new THREE.MeshStandardMaterial({ color: sk.accent || u.hair, roughness: 0.35 });
+
+  const lThigh = new THREE.Mesh(new THREE.CapsuleGeometry(0.11, 0.16, 4, 8), pantsMat);
+  lThigh.position.set(-0.15, 0.38, 0); lThigh.castShadow = true;
+  const lShin = new THREE.Mesh(new THREE.CapsuleGeometry(0.095, 0.16, 4, 8), armorMat);
+  lShin.position.set(-0.15, 0.16, 0); lShin.castShadow = true;
+  const lBoot = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.1, 0.24), bootMat);
+  lBoot.position.set(-0.15, 0.05, 0.04);
+
+  const rThigh = new THREE.Mesh(new THREE.CapsuleGeometry(0.11, 0.16, 4, 8), pantsMat);
+  rThigh.position.set(0.15, 0.38, 0); rThigh.castShadow = true;
+  const rShin = new THREE.Mesh(new THREE.CapsuleGeometry(0.095, 0.16, 4, 8), armorMat);
+  rShin.position.set(0.15, 0.16, 0); rShin.castShadow = true;
+  const rBoot = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.1, 0.24), bootMat);
+  rBoot.position.set(0.15, 0.05, 0.04);
+
+  const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.24, 0.36, 6, 12), armorMat);
+  torso.position.set(0, 0.74, 0); torso.castShadow = true;
+  const lPauldron = new THREE.Mesh(new THREE.SphereGeometry(0.14, 12, 12), armorMat);
+  lPauldron.position.set(-0.31, 0.92, 0);
+  const rPauldron = new THREE.Mesh(new THREE.SphereGeometry(0.14, 12, 12), armorMat);
+  rPauldron.position.set(0.31, 0.92, 0);
+
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.24, 16, 16), skinMat);
+  head.position.set(0, 1.22, 0); head.castShadow = true;
+  const helm = new THREE.Mesh(new THREE.ConeGeometry(0.27, 0.34, 8), hairMat);
+  helm.position.set(0, 1.5, 0);
+
+  const lUpper = new THREE.Mesh(new THREE.CapsuleGeometry(0.08, 0.14, 4, 8), armorMat);
+  lUpper.position.set(-0.36, 0.78, 0); lUpper.rotation.z = 0.22;
+  const lFore = new THREE.Mesh(new THREE.CapsuleGeometry(0.07, 0.14, 4, 8), skinMat);
+  lFore.position.set(-0.4, 0.58, 0.05); lFore.rotation.x = -0.35;
+  const lHand = new THREE.Mesh(new THREE.SphereGeometry(0.075, 10, 10), skinMat);
+  lHand.position.set(-0.42, 0.45, 0.11);
+
+  const rUpper = new THREE.Mesh(new THREE.CapsuleGeometry(0.08, 0.14, 4, 8), armorMat);
+  rUpper.position.set(0.36, 0.78, 0); rUpper.rotation.z = -0.22;
+  const rFore = new THREE.Mesh(new THREE.CapsuleGeometry(0.07, 0.14, 4, 8), skinMat);
+  rFore.position.set(0.4, 0.58, 0.08); rFore.rotation.x = -0.5;
+  const rHand = new THREE.Mesh(new THREE.SphereGeometry(0.075, 10, 10), skinMat);
+  rHand.position.set(0.42, 0.46, 0.18);
+
+  g.add(lThigh, lShin, lBoot, rThigh, rShin, rBoot, torso, lPauldron, rPauldron, head, helm, lUpper, lFore, lHand, rUpper, rFore, rHand);
+
+  if (sk.wing || (u.star || 1) >= 2 || u.isBoss) {
+    const wMat = new THREE.MeshStandardMaterial({ color: sk.trail || 0xfacc15, emissive: sk.accent || 0xf59e0b, emissiveIntensity: 0.28, roughness: 0.3 });
+    const wingL = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.14, 0.04), wMat);
+    wingL.position.set(-0.34, 0.92, -0.22); wingL.rotation.z = 0.35;
+    const wingR = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.14, 0.04), wMat);
+    wingR.position.set(0.34, 0.92, -0.22); wingR.rotation.z = -0.35;
+    g.add(wingL, wingR);
+  }
+
+  const bar = makeHpBar(u.hp, u.maxHp || u.hp, isEnemy);
+  bar.position.set(0, 1.84, 0); bar.name = 'hpBar';
+  g.add(bar);
+
+  g.rotation.y = isEnemy ? Math.PI : 0;
+  g.scale.setScalar(sc);
+  scene.add(g);
+  return g;
+}
+
+const previewList = [];
+const allyCombat = [];
+const enemyCombat = [];
+const projectiles = [];
+const bursts = [];
+
+function clearSceneList(arr) {
+  while (arr.length > 0) {
+    const it = arr.pop();
+    if (it.mesh) scene.remove(it.mesh);
+  }
+}
+
+function getSelectedHeroes() {
+  return acct.ownedHeroes.filter(h => acct.lineupUids.includes(h.uid)).slice(0, acct.unlockedSlots);
+}
+
+function slotPosition3D(index, total, isEnemy) {
+  const cols = Math.min(6, Math.max(1, total));
+  const row = Math.floor(index / cols);
+  const colInRow = index % cols;
+  const itemsInThisRow = Math.min(cols, total - row * cols);
+  const x = (colInRow - (itemsInThisRow - 1) / 2) * 1.45;
+  const z = isEnemy ? (-1.6 - row * 1.1) : (1.5 + row * 1.05);
+  return new THREE.Vector3(Math.max(-5.4, Math.min(5.4, x)), 0, Math.max(-3.6, Math.min(3.6, z)));
+}
+
+function buildEnemyRosterForMode() {
+  if (mode === 'campaign') {
+    const sc = getStageScale(acct.stage, acct.clearCycle);
+    const cnt = Math.min(6, 1 + Math.floor((acct.stage - 1) / 25));
+    return Array.from({ length: cnt }, (_, i) => {
+      const tpl = HERO_POOL[(i + acct.stage) % HERO_POOL.length];
+      return {
+        ...tpl,
+        uid: `st_${acct.clearCycle}_${acct.stage}_${i}`,
+        name: `[Ải ${acct.stage}] ${tpl.name}`,
+        star: Math.min(MAX_STAR, 1 + Math.floor(acct.stage / 32)),
+        hp: Math.round(tpl.hp * sc),
+        maxHp: Math.round(tpl.hp * sc),
+        atk: Math.round(tpl.atk * sc)
+      };
+    });
+  }
+
+  if (mode === 'boss') {
+    const tier = Number(document.getElementById('boss-tier').value || 1);
+    const tpl = HERO_POOL[tier === 1 ? 0 : (tier === 2 ? 2 : 4)];
+    const hp = tier === 1 ? 950 : (tier === 2 ? 1600 : 2500);
+    const atk = tier === 1 ? 40 : (tier === 2 ? 58 : 80);
+    const bossColor = tier === 1 ? 0xe11d48 : (tier === 2 ? 0x7c3aed : 0xd97706);
+    const bName = tier === 1 ? '👑 BOSS Vệ Binh Ánh Sáng' : (tier === 2 ? '👑 BOSS Chúa Tể Lôi Điện' : '👑 BOSS Rồng Thiên Hà');
+    return [{
+      ...tpl,
+      uid: 'boss_' + tier,
+      name: bName,
+      star: 5,
+      hp, maxHp: hp, atk,
+      isBoss: true,
+      bossScale: 1.55,
+      bossColor
+    }];
+  }
+
+  if (remoteRivalTeam && remoteRivalTeam.length > 0) {
+    return remoteRivalTeam.slice(0, 6);
+  }
+  return [0, 1, 2].map(i => {
+    const tpl = HERO_POOL[(i + rivalName.length) % HERO_POOL.length];
+    return { ...tpl, uid: 'pvp_' + i, name: `[${rivalName}] ${tpl.name}`, star: 1, hp: tpl.hp, maxHp: tpl.hp, atk: tpl.atk };
+  });
+}
+
+window.syncPreview = () => {
+  clearSceneList(previewList);
+  if (inCombat) return;
+  const mine = getSelectedHeroes();
+  mine.forEach((u, i) => {
+    const m = buildArticulatedHero(u, false);
+    m.position.copy(slotPosition3D(i, mine.length, false));
+    previewList.push({ mesh: m });
+  });
+  const foes = buildEnemyRosterForMode();
+  foes.forEach((u, i) => {
+    const m = buildArticulatedHero(u, true);
+    m.position.copy(slotPosition3D(i, foes.length, true));
+    previewList.push({ mesh: m });
+  });
+};
+
+// Gacha & Hero Selection
+window.refreshGachaOffers = () => {
+  gachaOffers = [];
+  const skinKeys = Object.keys(SKINS);
+  for (let i = 0; i < 4; i++) {
+    const base = HERO_POOL[Math.floor(Math.random() * HERO_POOL.length)];
+    const giftSkin = skinKeys[Math.floor(Math.random() * skinKeys.length)];
+    gachaOffers.push({ ...base, giftSkin });
+  }
+};
+
+window.spinGacha = (currency) => {
+  if (inCombat) return;
+  if (currency === 'ticket') {
+    if (acct.ticket < 1) { logMsg('🎟️ Hết Vé Quay! Hãy nạp tiền hoặc đổi vé.', 'l-bad'); return; }
+    acct.ticket -= 1;
+  } else {
+    if (acct.gem < 25) { logMsg('💎 Cần 25 Kim Cương để quay cao cấp!', 'l-bad'); return; }
+    acct.gem -= 25;
+  }
+
+  sfx.spin();
+  const tpl = HERO_POOL[Math.floor(Math.random() * HERO_POOL.length)];
+  const skins = ['crimson', 'celestial', 'royal', 'galaxy'];
+  const dropped = skins[Math.floor(Math.random() * skins.length)];
+  const newHero = {
+    ...tpl,
+    uid: 'h_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+    star: currency === 'gem' && Math.random() < 0.35 ? 2 : 1
+  };
+  acct.ownedHeroes.push(newHero);
+  acct.unlockedSkins.add(dropped);
+  if (acct.lineupUids.length < acct.unlockedSlots) {
+    acct.lineupUids.push(newHero.uid);
+  }
+  mergeOwnedHeroesUpTo5Star();
+
+  persistAccount();
+  logMsg(`🎁 Quay trúng <strong>${newHero.name}</strong> &amp; mở skin <strong>${SKINS[dropped].label}</strong>!`, 'l-gold');
+  refreshGachaOffers();
+  renderAll();
+};
+
+window.toggleHeroInLineup = (uid) => {
+  if (inCombat) return;
+  const idx = acct.lineupUids.indexOf(uid);
+  if (idx !== -1) {
+    acct.lineupUids.splice(idx, 1);
+  } else {
+    if (acct.lineupUids.length >= acct.unlockedSlots) {
+      logMsg(`⚠️ Đã dùng hết ${acct.unlockedSlots} ô đang mở! Kiếm tiền vượt ải để mở thêm ô (tối đa ${MAX_SLOTS} ô).`, 'l-bad');
+      return;
+    }
+    acct.lineupUids.push(uid);
+  }
+  sfx.buy();
+  persistAccount();
+  renderAll();
+};
+
+// Topup, Wardrobe, Friends, Chat
+window.openTopup = () => { document.getElementById('modal-topup').style.display = 'flex'; };
+window.buyTopup = (code) => {
+  if (code === 'pack1') { acct.gem += 120; acct.ticket += 10; acct.gold += 40; logMsg('💎 Nạp thành công: +120 💎, +10 🎟️ Vé, +40 💰!', 'l-gold'); }
+  else if (code === 'pack2') {
+    acct.gem += 80;
+    Object.keys(SKINS).forEach(k => acct.unlockedSkins.add(k));
+    Object.keys(acct.equippedSkin).forEach(h => { acct.equippedSkin[h] = 'royal'; });
+    logMsg('👗 Mở khóa toàn bộ Trang Phục + <strong>+80 💎</strong>!', 'l-pur');
+  } else if (code === 'pack3') { acct.gem += 350; acct.ticket += 20; acct.gold += 90; logMsg('💎 Nạp Hộp Đại Gia: +350 💎, +20 🎟️ Vé, +90 💰!', 'l-gold'); }
+  else if (code === 'exchange_ticket') {
+    if (acct.gem < 20) { logMsg('⚠️ Cần ít nhất 20 💎!', 'l-bad'); return; }
+    acct.gem -= 20; acct.ticket += 5; logMsg('🎟️ Đổi 20 💎 thành <strong>+5 Vé Quay</strong>!', 'l-ok');
+  }
+  sfx.spin();
+  persistAccount();
+  closeModal('modal-topup');
+  renderAll();
+};
+
+window.openWardrobe = () => {
+  const list = document.getElementById('skin-list');
+  list.innerHTML = '';
+  HERO_POOL.forEach(h => {
+    const cur = acct.equippedSkin[h.id] || 'classic';
+    const row = document.createElement('div');
+    row.className = 'skin-row';
+    const btns = Object.values(SKINS).map(sk => {
+      const owned = acct.unlockedSkins.has(sk.id);
+      const act = cur === sk.id;
+      const lbl = owned ? sk.label : `${sk.label} (${sk.costGem}💎)`;
+      return `<button class="skin-chip ${act ? 'active' : ''}" onclick="equipSkin('${h.id}','${sk.id}')">${lbl}</button>`;
+    }).join('');
+    row.innerHTML = `
+      <div><div style="font-weight:800;font-size:0.86rem">${h.ico} ${h.name}</div><div style="font-size:0.72rem;color:var(--muted)">${h.desc}</div></div>
+      <div class="skin-opts">${btns}</div>
+    `;
+    list.appendChild(row);
+  });
+  document.getElementById('modal-wardrobe').style.display = 'flex';
+};
+
+window.equipSkin = (heroId, skinId) => {
+  const sk = SKINS[skinId];
+  if (!sk) return;
+  if (!acct.unlockedSkins.has(skinId)) {
+    if (acct.gem < sk.costGem) { logMsg(`💎 Cần ${sk.costGem} 💎 để mở <strong>${sk.label}</strong>!`, 'l-bad'); return; }
+    acct.gem -= sk.costGem;
+    acct.unlockedSkins.add(skinId);
+    sfx.spin();
+  } else {
+    sfx.buy();
+  }
+  acct.equippedSkin[heroId] = skinId;
+  persistAccount();
+  renderAll();
+  openWardrobe();
+};
+
+window.openFriends = () => {
+  const box = document.getElementById('friend-modal-list');
+  box.innerHTML = '';
+  acct.friends.forEach(f => {
+    const row = document.createElement('div');
+    row.className = 'skin-row';
+    row.innerHTML = `
+      <div><div style="font-weight:800;font-size:0.86rem">🟢 ${f.name}</div><div style="font-size:0.72rem;color:var(--muted)">${f.status}</div></div>
+      <div style="display:flex;gap:6px">
+        <button class="b b-friend" onclick="pickChatFriend('${f.name}');closeModal('modal-friends')">💬 Chat</button>
+        <button class="b b-green" onclick="challengeFriendPvp('${f.name}');closeModal('modal-friends')">⚔️ PvP</button>
+      </div>
+    `;
+    box.appendChild(row);
+  });
+  document.getElementById('modal-friends').style.display = 'flex';
+};
+
+window.addFriend = () => {
+  const inp = document.getElementById('friend-name-inp');
+  const raw = inp.value.trim();
+  if (!raw) return;
+  if (!acct.friends.some(f => f.name.toLowerCase() === raw.toLowerCase())) {
+    acct.friends.push({ name: raw, status: 'Trực tuyến' });
+    acct.chats[raw] = [{ fromMe: false, text: 'Chào bạn, kết bạn xong rồi nè!' }];
+    acct.activeFriend = raw;
+    sfx.buy();
+    persistAccount();
+    logMsg(`🤝 Đã kết bạn với <strong>${raw}</strong>!`, 'l-ok');
+  }
+  inp.value = '';
+  renderAll();
+  openFriends();
+};
+
+window.pickChatFriend = (name) => { acct.activeFriend = name; renderChatPanel(); };
+window.challengeFriendPvp = (name) => {
+  rivalName = name;
+  remoteRivalTeam = null;
+  setGameMode('pvp');
+  logMsg(`⚔️ Đối thủ PvP hiện tại: <strong>${name}</strong>.`, 'l-gold');
+};
+window.inviteActiveFriendPvp = () => {
+  const peer = acct.activeFriend;
+  if (!peer) return;
+  acct.chats[peer] = acct.chats[peer] || [];
+  acct.chats[peer].push({ fromMe: true, text: 'Vào đấu trường PvP chiến luôn đi bạn!' });
+  challengeFriendPvp(peer);
+  renderChatPanel();
+};
+
+window.sendChat = () => {
+  const inp = document.getElementById('chat-input');
+  const txt = inp.value.trim();
+  const peer = acct.activeFriend;
+  if (!txt || !peer) return;
+  acct.chats[peer] = acct.chats[peer] || [];
+  acct.chats[peer].push({ fromMe: true, text: txt });
+  inp.value = '';
+  sfx.buy();
+  persistAccount();
+  renderChatPanel();
+  if (bus) bus.postMessage({ type: 'chat', senderId: clientId, fromName: acct.nickname, text: txt });
+  setTimeout(() => {
+    acct.chats[peer].push({ fromMe: false, text: 'Ok luôn, đang sẵn sàng đây!' });
+    persistAccount();
+    if (acct.activeFriend === peer) renderChatPanel();
+  }, 700);
+};
+
+if (bus) {
+  bus.onmessage = (ev) => {
+    const d = ev.data;
+    if (!d || d.senderId === clientId) return;
+    if (d.type === 'chat') {
+      const peer = d.fromName || 'Bạn Bè';
+      if (!acct.friends.some(f => f.name === peer)) acct.friends.push({ name: peer, status: 'Trực tuyến' });
+      acct.chats[peer] = acct.chats[peer] || [];
+      acct.chats[peer].push({ fromMe: false, text: d.text });
+      persistAccount();
+      if (acct.activeFriend === peer) renderChatPanel();
+      logMsg(`💬 Tin nhắn từ <strong>${peer}</strong>: "${d.text}"`, 'l-pur');
+    } else if (d.type === 'pvp_roster') {
+      const room = document.getElementById('pvp-room').value.trim().toUpperCase();
+      if (d.room === room) {
+        remoteRivalTeam = d.team;
+        rivalName = d.playerName || 'Đối Thủ Phòng';
+        syncPreview();
+      }
+    }
+  };
+}
+
+window.syncRoomPvp = () => {
+  const room = document.getElementById('pvp-room').value.trim().toUpperCase() || 'PVP-EVO-150';
+  if (bus) bus.postMessage({ type: 'pvp_roster', room, senderId: clientId, playerName: acct.nickname, team: getSelectedHeroes() });
+  logMsg(`📡 Đã đồng bộ đội hình vào phòng PvP <strong>${room}</strong>.`, 'l-ok');
+};
+
+window.pickPvpOpponent = () => {
+  remoteRivalTeam = null;
+  rivalName = PVP_BOTS[Math.floor(Math.random() * PVP_BOTS.length)];
+  logMsg(`🎲 Đối thủ PvP mới: <strong>${rivalName}</strong>.`, 'l-gold');
+  syncPreview();
+};
+
+// Combat + Colorful Effects
+const leaderPos = new THREE.Vector3(0, 0, 2.0);
+const keys = {};
+window.addEventListener('keydown', e => {
+  keys[e.code] = true;
+  if (!inCombat) return;
+  if (e.code === 'Space') { e.preventDefault(); dashTeam(); }
+  if (e.code === 'KeyQ') castColorBurst();
+});
+window.addEventListener('keyup', e => { keys[e.code] = false; });
+
+function spawnEffectBurst(pos, hex, count = 10) {
+  for (let i = 0; i < count; i++) {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.14, 0.14), new THREE.MeshBasicMaterial({ color: hex }));
+    m.position.copy(pos).add(new THREE.Vector3(0, 0.8, 0));
+    const v = new THREE.Vector3((Math.random() - 0.5) * 6, Math.random() * 4.5 + 1.5, (Math.random() - 0.5) * 6);
+    scene.add(m);
+    bursts.push({ m, v, life: 0.45 });
+  }
+}
+
+function spawnColorShot(from, to, hex, dmg, target, isEnemyShot) {
+  const m = new THREE.Mesh(new THREE.SphereGeometry(0.18, 12, 12), new THREE.MeshBasicMaterial({ color: hex }));
+  m.position.copy(from).add(new THREE.Vector3(0, 0.9, 0));
+  scene.add(m);
+  projectiles.push({ m, a: m.position.clone(), b: to.clone().add(new THREE.Vector3(0, 0.85, 0)), t: 0, dmg, target, isEnemyShot });
+}
+
+function refreshEntityHp(ent) {
+  if (!ent || !ent.mesh) return;
+  if (ent.hp <= 0) {
+    ent.mesh.visible = false;
+    spawnEffectBurst(ent.mesh.position, ent.isEnemy ? 0xf43f5e : 0x10b981, 12);
+    return;
+  }
+  const old = ent.mesh.getObjectByName('hpBar');
+  if (old) ent.mesh.remove(old);
+  const next = makeHpBar(ent.hp, ent.maxHp, ent.isEnemy);
+  next.position.set(0, 1.84, 0); next.name = 'hpBar';
+  ent.mesh.add(next);
+}
+
+function dashTeam() {
+  if (!inCombat || cdDash > 0) return;
+  cdDash = 1.4;
+  sfx.dash();
+  let dx = (keys['KeyD'] || keys['ArrowRight'] ? 1 : 0) - (keys['KeyA'] || keys['ArrowLeft'] ? 1 : 0);
+  let dz = (keys['KeyS'] || keys['ArrowDown'] ? 1 : 0) - (keys['KeyW'] || keys['ArrowUp'] ? 1 : 0);
+  if (dx === 0 && dz === 0) dz = -1;
+  const len = Math.hypot(dx, dz) || 1;
+  leaderPos.x = Math.max(-4.5, Math.min(4.5, leaderPos.x + (dx / len) * 2.2));
+  leaderPos.z = Math.max(-1.0, Math.min(3.2, leaderPos.z + (dz / len) * 2.2));
+  spawnEffectBurst(leaderPos, 0x38bdf8, 12);
+}
+
+window.castColorBurst = () => {
+  if (!inCombat || cdQ > 0) return;
+  cdQ = 4.2;
+  shakeTimer = 0.25;
+  sfx.spin();
+  const palette = [0xec4899, 0x8b5cf6, 0x06b6d4, 0xf59e0b, 0x10b981];
+  enemyCombat.forEach((e, idx) => {
+    if (e.hp > 0) {
+      e.hp -= 60;
+      spawnEffectBurst(e.mesh.position, palette[idx % palette.length], 14);
+      refreshEntityHp(e);
+    }
+  });
+  logMsg('🌈 <strong>Q: Cầu Màu</strong> quét sát thương rực rỡ lên đội địch!', 'l-pur');
+};
+
+window.startBattle = () => {
+  if (inCombat) return;
+  const mine = getSelectedHeroes();
+  if (mine.length === 0) { logMsg('⚠️ Hãy chọn ít nhất 1 tướng vào ô chiến đấu!', 'l-bad'); return; }
+
+  inCombat = true;
+  clearSceneList(previewList);
+  clearSceneList(allyCombat);
+  clearSceneList(enemyCombat);
+  leaderPos.set(0, 0, 2.0);
+
+  mine.forEach((u, i) => {
+    const basePos = slotPosition3D(i, mine.length, false);
+    const offsetX = basePos.x;
+    const offsetZ = basePos.z - 2.0;
+    const m = buildArticulatedHero(u, false);
+    m.position.copy(basePos);
+    allyCombat.push({ ...u, maxHp: u.hp, offsetX, offsetZ, mesh: m, isEnemy: false, cd: 0.35 + (i % 5) * 0.08 });
+  });
+
+  const foes = buildEnemyRosterForMode();
+  foes.forEach((u, i) => {
+    const pos = slotPosition3D(i, foes.length, true);
+    const m = buildArticulatedHero(u, true);
+    m.position.copy(pos);
+    enemyCombat.push({ ...u, maxHp: u.hp, mesh: m, isEnemy: true, cd: 0.75 + (i % 4) * 0.2 });
+  });
+
+  const bHud = document.getElementById('boss-hud');
+  if (mode === 'boss' && enemyCombat[0]) {
+    bHud.style.display = 'block';
+    document.getElementById('boss-name-lbl').textContent = enemyCombat[0].name;
+  } else {
+    bHud.style.display = 'none';
+  }
+
+  logMsg(`⚔️ Bắt đầu trận (${mode === 'campaign' ? 'Ải ' + acct.stage + '/' + MAX_STAGES : (mode === 'boss' ? 'Đấu Boss' : 'PvP')})!`, 'l-gold');
+  renderAll();
+};
+
+function finishBattle(won) {
+  inCombat = false;
+  document.getElementById('boss-hud').style.display = 'none';
+  clearSceneList(allyCombat);
+  clearSceneList(enemyCombat);
+
+  if (won) {
+    sfx.win();
+    if (mode === 'campaign') {
+      const goldReward = 14 + Math.floor(acct.stage * 0.65);
+      const ptsReward = 50 * acct.stage;
+      acct.gold += goldReward;
+      acct.pts += ptsReward;
+      acct.gem += 8;
+      if (acct.stage % 10 === 0) acct.ticket += 1;
+
+      logMsg(`🏆 <strong>Vượt Ải ${acct.stage}/${MAX_STAGES}!</strong> Nhận <strong>+${goldReward} 💰</strong> &amp; +${ptsReward} điểm.`, 'l-ok');
+
+      if (acct.stage < MAX_STAGES) {
+        acct.stage++;
+      } else {
+        // Clear stage 150 -> refresh unlocked slots & restart from stage 1!
+        acct.clearCycle++;
+        acct.stage = 1;
+        acct.unlockedSlots = INITIAL_SLOTS;
+        acct.lineupUids = acct.lineupUids.slice(0, INITIAL_SLOTS);
+        acct.gold += 80;
+        acct.gem += 60;
+        logMsg(`🎊 <strong>PHÁ ĐẢO 150 ẢI!</strong> Số ô được làm mới về <strong>${INITIAL_SLOTS} ô</strong> để bắt đầu Vòng ${acct.clearCycle} từ Ải 1 (+80 💰, +60 💎)!`, 'l-gold');
+      }
+    } else if (mode === 'boss') {
+      acct.gold += 35;
+      acct.pts += 150;
+      acct.gem += 25;
+      acct.ticket += 2;
+      logMsg('👑 <strong>Hạ gục Boss!</strong> +35 💰, +150 điểm, +25 💎, +2 🎟️ Vé!', 'l-gold');
+    } else {
+      acct.gold += 20;
+      acct.pts += 45;
+      acct.gem += 15;
+      acct.ticket += 1;
+      logMsg(`⚔️ <strong>Thắng PvP trước ${rivalName}!</strong> +20 💰, +45 điểm, +15 💎!`, 'l-ok');
+    }
+  } else {
+    acct.gold += 5;
+    acct.gem += 5;
+    logMsg('💥 <strong>Thua trận!</strong> +5 💰 &amp; +5 💎 — hãy nâng cấp đội, ghép sao hoặc mở thêm ô!', 'l-bad');
+  }
+
+  persistAccount();
+  renderAll();
+}
+
+function logMsg(html, cls = '') {
+  const box = document.getElementById('log');
+  const d = document.createElement('div');
+  if (cls) d.className = cls;
+  d.innerHTML = html;
+  box.appendChild(d);
+  box.scrollTop = box.scrollHeight;
+}
+
+function renderSlotsPanel() {
+  const summary = document.getElementById('slots-summary');
+  const btnUnlock = document.getElementById('btn-unlock-next-slot');
+  const grid = document.getElementById('slots-grid');
+
+  if (acct.unlockedSlots < MAX_SLOTS) {
+    const nextCost = getSlotUnlockCost(acct.unlockedSlots + 1);
+    summary.textContent = `🧩 Ô Đã Mở: ${acct.unlockedSlots}/${MAX_SLOTS} • Mở ô ${acct.unlockedSlots + 1} tốn ${nextCost} 💰 • Phá đảo 150 ải làm mới ô`;
+    btnUnlock.disabled = inCombat || acct.gold < nextCost;
+    btnUnlock.textContent = `🔓 Mở Ô ${acct.unlockedSlots + 1} (${nextCost}💰)`;
+  } else {
+    summary.textContent = `🧩 Ô Đã Mở: ${MAX_SLOTS}/${MAX_SLOTS} (Tối đa!) • Phá đảo 150 ải làm mới ô`;
+    btnUnlock.disabled = true;
+    btnUnlock.textContent = `✓ Đủ 30/30 Ô`;
+  }
+
+  const activeHeroes = getSelectedHeroes();
+  grid.innerHTML = '';
+  for (let i = 0; i < MAX_SLOTS; i++) {
+    const cell = document.createElement('div');
+    if (i < acct.unlockedSlots) {
+      const h = activeHeroes[i];
+      cell.className = 'slot-cell slot-unlocked';
+      if (h) {
+        cell.title = `Ô ${i + 1}: ${h.name} (${h.star}⭐) — Click để tháo khỏi ô`;
+        cell.onclick = () => toggleHeroInLineup(h.uid);
+        cell.innerHTML = `<span>${h.ico}</span><span>Ô ${i + 1} • ${h.star}⭐</span>`;
+      } else {
+        cell.title = `Ô ${i + 1} trống — Click tướng bên dưới để đưa vào ô`;
+        cell.innerHTML = `<span>Ô ${i + 1}</span><span style="color:var(--muted)">Trống</span>`;
+      }
+    } else if (i === acct.unlockedSlots) {
+      const cost = getSlotUnlockCost(i + 1);
+      const canAfford = acct.gold >= cost && !inCombat;
+      cell.className = `slot-cell slot-locked ${canAfford ? '' : 'off-cell'}`;
+      cell.title = `Click để mở ô ${i + 1} (${cost} 💰)`;
+      cell.onclick = () => unlockNextSlot();
+      cell.innerHTML = `<span>🔒 Ô ${i + 1}</span><span>${cost}💰</span>`;
+    } else {
+      cell.className = 'slot-cell slot-sealed';
+      cell.innerHTML = `<span>🔒</span><span>Ô ${i + 1}</span>`;
+    }
+    grid.appendChild(cell);
+  }
+}
+
+function renderChatPanel() {
+  const tabs = document.getElementById('friend-tabs');
+  tabs.innerHTML = '';
+  acct.friends.forEach(f => {
+    const b = document.createElement('button');
+    b.className = `f-tab ${acct.activeFriend === f.name ? 'active' : ''}`;
+    b.textContent = f.name;
+    b.onclick = () => { acct.activeFriend = f.name; renderChatPanel(); };
+    tabs.appendChild(b);
+  });
+
+  const stream = document.getElementById('msg-stream');
+  const list = acct.chats[acct.activeFriend] || [];
+  stream.innerHTML = list.length === 0
+    ? `<div style="color:var(--muted);font-size:0.72rem;text-align:center;margin-top:34px">Nhắn tin cho ${acct.activeFriend} nhé!</div>`
+    : list.map(m => `<div class="msg-bubble ${m.fromMe ? 'msg-me' : 'msg-them'}">${m.fromMe ? 'Bạn: ' : acct.activeFriend + ': '}${m.text}</div>`).join('');
+  stream.scrollTop = stream.scrollHeight;
+}
+
+window.closeModal = (id) => { document.getElementById(id).style.display = 'none'; };
+
+function renderAll() {
+  mergeOwnedHeroesUpTo5Star();
+  const diff = getStageDifficultyLabel(acct.stage);
+  document.getElementById('acct-label').textContent = `Tài khoản: ${acct.nickname} (${acct.provider}) • Vòng ${acct.clearCycle}`;
+  document.getElementById('h-gold').textContent = acct.gold;
+  document.getElementById('h-ticket').textContent = acct.ticket;
+  document.getElementById('h-gem').textContent = acct.gem;
+  document.getElementById('h-pts').textContent = acct.pts;
+
+  document.getElementById('lbl-stage').textContent = `${acct.stage}/${MAX_STAGES}`;
+  document.getElementById('lbl-diff').textContent = diff;
+  document.getElementById('lbl-cycle').textContent = acct.clearCycle;
+
+  const selected = getSelectedHeroes();
+  document.getElementById('t-ally').textContent = `▲ Ô Đã Mở: ${acct.unlockedSlots}/${MAX_SLOTS} (${selected.length} tướng)`;
+  document.getElementById('t-mode').textContent = mode === 'campaign'
+    ? `🗺️ Ải ${acct.stage}/${MAX_STAGES} (${diff})`
+    : (mode === 'boss' ? `👑 Đấu Boss` : `⚔️ PvP • ${rivalName}`);
+
+  document.getElementById('btn-fight').disabled = inCombat || selected.length === 0;
+  document.getElementById('btn-q').disabled = !inCombat || cdQ > 0;
+  document.getElementById('btn-upgrade-team').disabled = inCombat || acct.gold < 15 || selected.length === 0;
+  document.getElementById('btn-spin-ticket').disabled = inCombat || acct.ticket < 1;
+  document.getElementById('btn-spin-gem').disabled = inCombat || acct.gem < 25;
+
+  renderSlotsPanel();
+
+  const ownStrip = document.getElementById('owned-strip');
+  ownStrip.innerHTML = acct.ownedHeroes.map(u => {
+    const active = acct.lineupUids.includes(u.uid);
+    const sk = SKINS[acct.equippedSkin[u.id] || 'classic'];
+    return `<div class="own-card ${active ? 'in-team' : ''}" onclick="toggleHeroInLineup('${u.uid}')">${u.ico} <strong>${u.name}</strong> ${'⭐'.repeat(u.star)} <span style="color:var(--violet)">[${sk.label}]</span> ${active ? '✓ Ô' : '+ Vào Ô'}</div>`;
+  }).join('');
+
+  const gGrid = document.getElementById('gacha-grid');
+  gGrid.innerHTML = gachaOffers.map(o => `
+    <div class="g-card">
+      <div class="g-top"><span class="g-role">${o.role}</span><span style="color:var(--violet)">Skin: ${SKINS[o.giftSkin].label}</span></div>
+      <div class="g-mid"><div class="g-ico">${o.ico}</div><div class="g-nm">${o.name}</div><div class="g-st">❤️${o.hp} • ⚔️${o.atk}</div></div>
+    </div>
+  `).join('');
+
+  renderChatPanel();
+  syncPreview();
+}
+
+let prev = performance.now();
+function loop(now) {
+  requestAnimationFrame(loop);
+  const dt = Math.min(0.05, (now - prev) / 1000);
+  prev = now;
+
+  if (inCombat) {
+    cdQ = Math.max(0, cdQ - dt);
+    cdDash = Math.max(0, cdDash - dt);
+
+    let mx = (keys['KeyD'] || keys['ArrowRight'] ? 1 : 0) - (keys['KeyA'] || keys['ArrowLeft'] ? 1 : 0);
+    let mz = (keys['KeyS'] || keys['ArrowDown'] ? 1 : 0) - (keys['KeyW'] || keys['ArrowUp'] ? 1 : 0);
+    if (mx !== 0 || mz !== 0) {
+      const n = Math.hypot(mx, mz);
+      leaderPos.x = Math.max(-4.5, Math.min(4.5, leaderPos.x + (mx / n) * 5.2 * dt));
+      leaderPos.z = Math.max(-1.0, Math.min(3.2, leaderPos.z + (mz / n) * 5.2 * dt));
+    }
+
+    const aliveA = allyCombat.filter(a => a.hp > 0);
+    const aliveE = enemyCombat.filter(e => e.hp > 0);
+    if (aliveA.length === 0 || aliveE.length === 0) {
+      finishBattle(aliveA.length > 0);
+    } else {
+      aliveA.forEach(a => {
+        a.mesh.position.lerp(new THREE.Vector3(leaderPos.x + a.offsetX, 0, leaderPos.z + a.offsetZ), Math.min(1, dt * 8));
+        a.cd -= dt;
+        if (a.cd <= 0) {
+          a.cd = a.role === 'Xạ Thủ' ? 0.72 : 1.0;
+          const foe = aliveE[Math.floor(Math.random() * aliveE.length)];
+          const sk = SKINS[acct.equippedSkin[a.id] || 'classic'];
+          if (foe) spawnColorShot(a.mesh.position, foe.mesh.position, sk.trail || a.shirt, a.atk, foe, false);
+        }
+      });
+
+      aliveE.forEach(e => {
+        e.cd -= dt;
+        if (e.isBoss) {
+          document.getElementById('boss-fill').style.width = `${Math.max(0, (e.hp / e.maxHp) * 100)}%`;
+          document.getElementById('boss-hp-lbl').textContent = `${Math.max(0, Math.round(e.hp))}/${e.maxHp}`;
+        }
+        if (e.cd <= 0) {
+          e.cd = e.isBoss ? 0.95 : 1.25;
+          const ally = aliveA[Math.floor(Math.random() * aliveA.length)];
+          if (ally) spawnColorShot(e.mesh.position, ally.mesh.position, 0xf43f5e, e.atk, ally, true);
+        }
+      });
+    }
+  }
+
+  for (let i = projectiles.length - 1; i >= 0; i--) {
+    const p = projectiles[i];
+    p.t += dt * 4.8;
+    const c = Math.min(1, p.t);
+    p.m.position.lerpVectors(p.a, p.b, c);
+    p.m.position.y += Math.sin(c * Math.PI) * 0.75;
+    if (p.t >= 1) {
+      if (p.target && p.target.hp > 0) {
+        p.target.hp -= p.dmg;
+        sfx.hit();
+        spawnEffectBurst(p.target.mesh.position, p.isEnemyShot ? 0xf43f5e : 0x38bdf8, 7);
+        refreshEntityHp(p.target);
+      }
+      scene.remove(p.m);
+      projectiles.splice(i, 1);
+    }
+  }
+
+  for (let i = bursts.length - 1; i >= 0; i--) {
+    const ef = bursts[i];
+    ef.life -= dt;
+    ef.v.y -= 10 * dt;
+    ef.m.position.addScaledVector(ef.v, dt);
+    ef.m.scale.setScalar(Math.max(0.01, ef.life * 2.2));
+    if (ef.life <= 0) {
+      scene.remove(ef.m);
+      bursts.splice(i, 1);
+    }
+  }
+
+  if (shakeTimer > 0) {
+    shakeTimer = Math.max(0, shakeTimer - dt);
+    camera.position.x = CAM_POS.x + (Math.random() - 0.5) * shakeTimer;
+  } else {
+    camera.position.x += (CAM_POS.x - camera.position.x) * Math.min(1, dt * 6);
+  }
+
+  controls.update();
+  renderer.render(scene, camera);
+}
+requestAnimationFrame(loop);
+
+window.addEventListener('resize', () => {
+  if (!wrapEl.clientWidth || !wrapEl.clientHeight) return;
+  camera.aspect = wrapEl.clientWidth / wrapEl.clientHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(wrapEl.clientWidth, wrapEl.clientHeight);
+});
+
+loadSessionOrPrompt();
+refreshGachaOffers();
+renderAll();
+</script>
+</body>
+</html>
